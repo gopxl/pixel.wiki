@@ -19,8 +19,8 @@ import (
 	"image/png"
 	"os"
 
-	"github.com/faiface/pixel"
-	"github.com/faiface/pixel/pixelgl"
+	"github.com/gopxl/pixel"
+	"github.com/gopxl/pixel/pixelgl"
 )
 
 var gopherimg *pixel.Sprite
@@ -97,7 +97,7 @@ void main() {
 
 Explaining the GLSL code is beyond the scope of this tutorial, but, hopefully the comments help enough.
 
-All we need to do to use the shader is to enable it with the [`Canvas.SetFragmentShader`](https://godoc.org/github.com/faiface/pixel/pixelgl#Canvas.SetFragmentShader) method. Pixel will take care of the rest:
+All we need to do to use the shader is to enable it with the [`Canvas.SetFragmentShader`](https://godoc.org/github.com/gopxl/pixel/pixelgl#Canvas.SetFragmentShader) method. Pixel will take care of the rest:
 
 ```go
 func gameloop(win *pixelgl.Window) {
@@ -231,4 +231,4 @@ func gameloop(win *pixelgl.Window) {
 
 ![](images/shadertutorialwavy.gif)
 
-And that's it for now! To grab the full source to each of these examples, check out the [examples repository](https://github.com/faiface/pixel-examples).
+And that's it for now! To grab the full source to each of these examples, check out the [examples repository](https://github.com/gopxl/pixel-examples).
