@@ -10,14 +10,14 @@ As you can see, Go community has already done a great deal of work regarding fon
 
 ## Atlas
 
-Pixel has a [text](https://godoc.org/github.com/faiface/pixel/text) package, which we can use to draw text to any [Target](https://godoc.org/github.com/faiface/pixel#Target). Let's take a look and use it! As usual, we'll start off with the basic Pixel boilerplate:
+Pixel has a [text](https://godoc.org/github.com/gopxl/pixel/text) package, which we can use to draw text to any [Target](https://godoc.org/github.com/gopxl/pixel#Target). Let's take a look and use it! As usual, we'll start off with the basic Pixel boilerplate:
 
 ```go
 package main
 
 import (
-	"github.com/faiface/pixel"
-	"github.com/faiface/pixel/pixelgl"
+	"github.com/gopxl/pixel"
+	"github.com/gopxl/pixel/pixelgl"
 )
 
 func run() {
@@ -41,19 +41,19 @@ func main() {
 }
 ```
 
-Now, we need to import the `"github.com/faiface/pixel/text"` package:
+Now, we need to import the `"github.com/gopxl/pixel/text"` package:
 
 ```go
 import (
-	"github.com/faiface/pixel"
-	"github.com/faiface/pixel/pixelgl"
-	"github.com/faiface/pixel/text"
+	"github.com/gopxl/pixel"
+	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/text"
 )
 ```
 
-Before we can draw any text, we need to create a font atlas. What is that? To achieve the maximum performance, it's best to pre-draw the characters we want to use to an off-screen picture and then draw the characters straight from that picture. Drawing directly from the `font.Face` object would be too slow. This is exactly what [Atlas](https://godoc.org/github.com/faiface/pixel/text#Atlas) is. It's a collection of pre-drawn characters, ready to use for drawing.
+Before we can draw any text, we need to create a font atlas. What is that? To achieve the maximum performance, it's best to pre-draw the characters we want to use to an off-screen picture and then draw the characters straight from that picture. Drawing directly from the `font.Face` object would be too slow. This is exactly what [Atlas](https://godoc.org/github.com/gopxl/pixel/text#Atlas) is. It's a collection of pre-drawn characters, ready to use for drawing.
 
-An `Atlas` is created by the [text.NewAtlas](https://godoc.org/github.com/faiface/pixel/text#NewAtlas) constructor. The constructor takes a `font.Face`, that's obvious. Then is takes an arbitrary number of, so called, "rune sets". A rune set is just a slice of runes. The `Atlas` will contain all of the runes provided in all of the sets. This might be a bit confusing, so let's see an example:
+An `Atlas` is created by the [text.NewAtlas](https://godoc.org/github.com/gopxl/pixel/text#NewAtlas) constructor. The constructor takes a `font.Face`, that's obvious. Then is takes an arbitrary number of, so called, "rune sets". A rune set is just a slice of runes. The `Atlas` will contain all of the runes provided in all of the sets. This might be a bit confusing, so let's see an example:
 
 ```go
 atlas := text.NewAtlas(
@@ -78,13 +78,13 @@ Here we supply two rune sets instead of one. The atlas will contain both lower-c
 atlas := text.NewAtlas(basicfont.Face7x13, text.ASCII)
 ```
 
-This time, we use [text.ASCII](https://godoc.org/github.com/faiface/pixel/text#pkg-variables), which is the set of all ASCII runes defined in the `text` package. One more example:
+This time, we use [text.ASCII](https://godoc.org/github.com/gopxl/pixel/text#pkg-variables), which is the set of all ASCII runes defined in the `text` package. One more example:
 
 ```go
 atlas := text.NewAtlas(face, text.ASCII, text.RangeTable(unicode.Latin))
 ```
 
-This time, we don't use the `basicfont.Face7x13` face, instead we use a font contained in some `face` variable, which could be an arbitrary truetype font for example (we'll see how to load truetype fonts in a minute). Now, our atlas contains not only ASCII characters, but also all Latin characters. Function [text.RangeTable](https://godoc.org/github.com/faiface/pixel/text#RangeTable) converts an arbitrary [unicode.RangeTable](https://golang.org/pkg/unicode/#RangeTable) to a set of runes. The standard [unicode](https://golang.org/pkg/unicode/) package contains a large variety of useful Unicode range tables.
+This time, we don't use the `basicfont.Face7x13` face, instead we use a font contained in some `face` variable, which could be an arbitrary truetype font for example (we'll see how to load truetype fonts in a minute). Now, our atlas contains not only ASCII characters, but also all Latin characters. Function [text.RangeTable](https://godoc.org/github.com/gopxl/pixel/text#RangeTable) converts an arbitrary [unicode.RangeTable](https://golang.org/pkg/unicode/#RangeTable) to a set of runes. The standard [unicode](https://golang.org/pkg/unicode/) package contains a large variety of useful Unicode range tables.
 
 Now that we understand all of this, let's go ahead and create an atlas!
 
@@ -106,7 +106,7 @@ For now, we'll use the font defined in the [basicfont](https://godoc.org/golang.
 
 ## Text
 
-Now, how do we actually draw a text? For that we have the [Text](https://godoc.org/github.com/faiface/pixel/text#Text) type. You can think of the `Text` type as a sprite containing text. Contrary to a sprite, we can dynamically write new text to a `Text` object as we'll see. So, without further ado, let's create a `Text object using the [text.New](https://godoc.org/github.com/faiface/pixel/text#New) constructor.
+Now, how do we actually draw a text? For that we have the [Text](https://godoc.org/github.com/gopxl/pixel/text#Text) type. You can think of the `Text` type as a sprite containing text. Contrary to a sprite, we can dynamically write new text to a `Text` object as we'll see. So, without further ado, let's create a `Text object using the [text.New](https://godoc.org/github.com/gopxl/pixel/text#New) constructor.
 
 ```go
 	basicAtlas := text.NewAtlas(basicfont.Face7x13, text.ASCII)
@@ -398,7 +398,7 @@ Now, we'll range over this slice and write each line properly.
 
 Now, let's study this closely. First, we set the text color. If forgot to do that, the text would be white and since the background is white too, we'd end up very confused. Then we range over the slice of lines. We `fmt.Fprintln` each line, but before that, we move the `Dot` to the left by the width of the line's bounding rectangle.
 
-To obtain this bounding rectangle, we used [txt.BoundsOf](https://godoc.org/github.com/faiface/pixel/text#Text.BoundsOf) method. The `txt.BoundsOf` method is easy, takes a string and returns the bounding rectangle of that string if it was to be written to the `txt` right now.
+To obtain this bounding rectangle, we used [txt.BoundsOf](https://godoc.org/github.com/gopxl/pixel/text#Text.BoundsOf) method. The `txt.BoundsOf` method is easy, takes a string and returns the bounding rectangle of that string if it was to be written to the `txt` right now.
 
 Remember, `Text` aligns `Dot` to `Orig` after each newline. Thus, at the beginning of the `for` loop's body, `Dot` is aligned with `Orig`. When we move the `Dot` just the right distance to the left, the text we write after will end up just aligned to the `Orig` by it's right edge.
 
@@ -449,7 +449,7 @@ Works great!
 
 Ok, now we know all about putting the text on the screen. But how about getting it from the user? Of course, we could go and check each possible key, using the `win.Pressed` or `win.JustPressed` methods. We'd also need to handle SHIFT, and all of the other keys and it'd still be wrong, because we wouldn't support localized keyboards. As you might have guessed, Pixel has a special solution for this problem.
 
-The solution is called [win.Typed](https://godoc.org/github.com/faiface/pixel/pixelgl#Window.Typed) and it's a simple method which takes no arguments and returns a string. The returned string is what the user typed on the keyboard since the last call to `win.Update` (actually, what the user typed between the previous call to `win.Update` and the one before that, but simpler thinking doesn't hurt).
+The solution is called [win.Typed](https://godoc.org/github.com/gopxl/pixel/pixelgl#Window.Typed) and it's a simple method which takes no arguments and returns a string. The returned string is what the user typed on the keyboard since the last call to `win.Update` (actually, what the user typed between the previous call to `win.Update` and the one before that, but simpler thinking doesn't hurt).
 
 Because of the limitations of [GLFW](http://www.glfw.org/), which PixelGL uses, the returned string does not contain newlines or tabs. This limitation might get overcome someday in Pixel, but so far, we'll have to handle newlines and tabs manually, which is not too hard.
 
@@ -484,7 +484,7 @@ And now, let's just type into the `txt`!
 	}
 ```
 
-This time, we use the [txt.WriteString](https://godoc.org/github.com/faiface/pixel/text#Text.WriteString) method instead of the `"fmt"` package, but the `"fmt"` package would serve just as good (although `"fmt"` would be a little slower).
+This time, we use the [txt.WriteString](https://godoc.org/github.com/gopxl/pixel/text#Text.WriteString) method instead of the `"fmt"` package, but the `"fmt"` package would serve just as good (although `"fmt"` would be a little slower).
 
 As we've said, this does not support newlines, so let's add support for them.
 
@@ -496,7 +496,7 @@ As we've said, this does not support newlines, so let's add support for them.
 		}
 ```
 
-Finally, let's put our text to the center of the screen. Note, that the text will still be left-aligned, but it's bounding box will be centered on the screen. To do that, we'll use the [txt.Bounds](https://godoc.org/github.com/faiface/pixel/text#Text.Bounds), which returns the bounding rectangle of the text that's already written to the `Text` object.
+Finally, let's put our text to the center of the screen. Note, that the text will still be left-aligned, but it's bounding box will be centered on the screen. To do that, we'll use the [txt.Bounds](https://godoc.org/github.com/gopxl/pixel/text#Text.Bounds), which returns the bounding rectangle of the text that's already written to the `Text` object.
 
 ```go
 		win.Clear(colornames.Darkcyan)
@@ -556,9 +556,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/faiface/pixel"
-	"github.com/faiface/pixel/pixelgl"
-	"github.com/faiface/pixel/text"
+	"github.com/gopxl/pixel"
+	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/text"
 	"github.com/golang/freetype/truetype"
 	"golang.org/x/image/colornames"
 	"golang.org/x/image/font"
