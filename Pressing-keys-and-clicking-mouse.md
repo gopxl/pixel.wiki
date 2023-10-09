@@ -13,8 +13,8 @@ import (
 
 	_ "image/png"
 
-	"github.com/faiface/pixel"
-	"github.com/faiface/pixel/pixelgl"
+	"github.com/gopxl/pixel"
+	"github.com/gopxl/pixel/pixelgl"
 	"golang.org/x/image/colornames"
 )
 
@@ -79,7 +79,7 @@ Download the spritesheet to the directory of your program and let's go! First, w
 	}
 ```
 
-Now, let's just go ahead and draw one of the trees from the spritesheet. How do we do that? Remember, [sprite constructor](https://godoc.org/github.com/faiface/pixel#NewSprite) takes two arguments: the actual picture and a rectangle, which specifies, which portion (frame) from the picture we want to draw. So, it's fairly easy, since we know that each tree in the spritesheet is 32x32 pixels large.
+Now, let's just go ahead and draw one of the trees from the spritesheet. How do we do that? Remember, [sprite constructor](https://godoc.org/github.com/gopxl/pixel#NewSprite) takes two arguments: the actual picture and a rectangle, which specifies, which portion (frame) from the picture we want to draw. So, it's fairly easy, since we know that each tree in the spritesheet is 32x32 pixels large.
 
 Here, we create a sprite that draws the lower-left tree from the spritesheet and draw it to the center of the screen.
 
@@ -160,13 +160,13 @@ See for yourself, that it works good.
 
 Now that we've got the spritesheet of trees set up, we can go ahead and plant them using mouse!
 
-[Window](https://godoc.org/github.com/faiface/pixel/pixelgl#Window) has got a few methods for dealing with the user input. For example, [win.Pressed](https://godoc.org/github.com/faiface/pixel/pixelgl#Window.Pressed) checks whether a key on the keyboard or a button on the mouse is currently pressed down.
+[Window](https://godoc.org/github.com/gopxl/pixel/pixelgl#Window) has got a few methods for dealing with the user input. For example, [win.Pressed](https://godoc.org/github.com/gopxl/pixel/pixelgl#Window.Pressed) checks whether a key on the keyboard or a button on the mouse is currently pressed down.
 
-However, that's not what we want right now. We only want to plant a new tree when the user clicks the mouse. For that, we can use [win.JustPressed](https://godoc.org/github.com/faiface/pixel/pixelgl#Window.JustPressed) which only checks whether a key or a mouse button has just been pressed down.
+However, that's not what we want right now. We only want to plant a new tree when the user clicks the mouse. For that, we can use [win.JustPressed](https://godoc.org/github.com/gopxl/pixel/pixelgl#Window.JustPressed) which only checks whether a key or a mouse button has just been pressed down.
 
 _Just pressed means changed from released to pressed somewhere between the previous and last call to `win.Update`._
 
-There's also one more important method, [win.MousePosition](https://godoc.org/github.com/faiface/pixel/pixelgl#Window.MousePosition), which returns the position of the mouse inside the window.
+There's also one more important method, [win.MousePosition](https://godoc.org/github.com/gopxl/pixel/pixelgl#Window.MousePosition), which returns the position of the mouse inside the window.
 
 With this knowledge, we can progress and type some code. First of all, let's delete all the lines dealing with the sprite we used to test whether our spritesheet works.
 
@@ -209,7 +209,7 @@ Finally, we add the code to actually plant them!
 		}
 ```
 
-Here we use the `win.JustPressed` method, which takes one argument: the button we want to check. It returns true if the button was just pressed down. Here's the [list of all available buttons](https://godoc.org/github.com/faiface/pixel/pixelgl#pkg-constants).
+Here we use the `win.JustPressed` method, which takes one argument: the button we want to check. It returns true if the button was just pressed down. Here's the [list of all available buttons](https://godoc.org/github.com/gopxl/pixel/pixelgl#pkg-constants).
 
 If the mouse actually got pressed, we create a new sprite with a random tree image from the spritesheet and add it to the slice of all trees. Then we create a matrix to scale it up four times, set it's position to the current position of the mouse, and add this matrix to the slice of matrices.
 
@@ -269,7 +269,7 @@ Now, we're ready to add the camera to look around our forest. For that, we'll cr
 
 The position of the camera determines the position in the game space that should be located at the center of the screen.
 
-Now we need to somehow move all the trees so that they're located at the right position on the screen. However, changing their matrices would be wrong. Those should only determine their position in the game space. It would also be very ineffective. There's another way, [win.SetMatrix](https://godoc.org/github.com/faiface/pixel/pixelgl#Window.SetMatrix) method. Using this method, we can set a matrix for the whole window. Each drawn sprite will be put through this matrix. All we need to do in order to implement the camera is to set the right matrix for the window.
+Now we need to somehow move all the trees so that they're located at the right position on the screen. However, changing their matrices would be wrong. Those should only determine their position in the game space. It would also be very ineffective. There's another way, [win.SetMatrix](https://godoc.org/github.com/gopxl/pixel/pixelgl#Window.SetMatrix) method. Using this method, we can set a matrix for the whole window. Each drawn sprite will be put through this matrix. All we need to do in order to implement the camera is to set the right matrix for the window.
 
 Let's add the camera matrix!
 
@@ -288,7 +288,7 @@ All that the camera matrix does is that it moves the camera position to the cent
 Ugh, the planting is now totally off, clicking does not plant under the mouse any more! That makes sense. The center of the screen is the positon (512, 384) in the screen space. The `win.MousePosition` method returns the position of the mouse in the screen space. However, we're planting the trees in the game space. Where in the game space is the position (512, 384) located. Well, exactly there, but since the position of the camera is at (0, 0), it's far from the center of the screen. We need to be able to take a screen position and determine it's equivalent in the game space. 
 With Pixel, this is very easy.
 
-Matrix comes with a pair of handy methods: [Project](https://godoc.org/github.com/faiface/pixel#Matrix.Project) and [Unproject](https://godoc.org/github.com/faiface/pixel#Matrix.Unproject). `Project` takes a vector and transforms it by the matrix. `Unproject` does the opposite.
+Matrix comes with a pair of handy methods: [Project](https://godoc.org/github.com/gopxl/pixel#Matrix.Project) and [Unproject](https://godoc.org/github.com/gopxl/pixel#Matrix.Unproject). `Project` takes a vector and transforms it by the matrix. `Unproject` does the opposite.
 
 Our camera matrix transforms positions from the game space into the screen space. We want to transform the mouse position in the screen space into the game space. That's why we need to use `Unproject`.
 
@@ -307,7 +307,7 @@ Now everything works!
 
 Static camera is kind of pointless, let's get it moving. All we really need to do is to change the position of the camera when the user presses the arrow keys on the keyboard.
 
-As we've learned in the [previous part](https://github.com/faiface/pixel/wiki/Moving,-scaling-and-rotating-with-Matrix), moving anything by a fixed offset in each frame is not a good idea, because it leads to inconsistencies. Instead, it's good to incorporate the delta time into the movement.
+As we've learned in the [previous part](https://github.com/gopxl/pixel/wiki/Moving,-scaling-and-rotating-with-Matrix), moving anything by a fixed offset in each frame is not a good idea, because it leads to inconsistencies. Instead, it's good to incorporate the delta time into the movement.
 
 First we create a new variable, the speed of the camera in pixels per second.
 
@@ -332,7 +332,7 @@ Second, we add the code to measure the delta time.
 		win.SetMatrix(cam)
 ```
 
-Finally, we add the camera control code. We ask individually for each arrow key by calling [win.Pressed](https://godoc.org/github.com/faiface/pixel/pixelgl#Window.Pressed) and perform the appropriate camera movement.
+Finally, we add the camera control code. We ask individually for each arrow key by calling [win.Pressed](https://godoc.org/github.com/gopxl/pixel/pixelgl#Window.Pressed) and perform the appropriate camera movement.
 
 ```go
 		if win.Pressed(pixelgl.KeyLeft) {
@@ -393,7 +393,7 @@ Now we incorporate the zooming into the camera matrix. Note, that we need to zoo
 
 Finally, we need to zoom in and out as the user scrolls the wheel.
 
-There's one method called [win.MouseScroll](https://godoc.org/github.com/faiface/pixel/pixelgl#Window.MouseScroll), which returns a vector. Each axis in this vector represents the scroll amount in that direction by the user. For zooming, we only care about the Y scrolling axis.
+There's one method called [win.MouseScroll](https://godoc.org/github.com/gopxl/pixel/pixelgl#Window.MouseScroll), which returns a vector. Each axis in this vector represents the scroll amount in that direction by the user. For zooming, we only care about the Y scrolling axis.
 
 When the user scrolls the wheel by one unit, we want to multiply the zoom level once. When the user scrolls by two units, we want to multiply the zoom twice. What we can actually do, is that we power the zoom speed by the scroll amount and multiply the zoom level by the result. Let's do that!
 
@@ -424,8 +424,8 @@ import (
 
 	_ "image/png"
 
-	"github.com/faiface/pixel"
-	"github.com/faiface/pixel/pixelgl"
+	"github.com/gopxl/pixel"
+	"github.com/gopxl/pixel/pixelgl"
 	"golang.org/x/image/colornames"
 )
 
