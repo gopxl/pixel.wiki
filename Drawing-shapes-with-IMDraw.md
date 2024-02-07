@@ -54,8 +54,8 @@ There's a package in the Pixel library for drawing primitive graphics called [im
 package main
 
 import (
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 	"golang.org/x/image/colornames"
 )
 
@@ -85,9 +85,9 @@ Now we need to import the `imdraw` package.
 
 ```go
 import (
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/imdraw"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/imdraw"
+	"github.com/gopxl/pixel/v2/opengl"
 	"golang.org/x/image/colornames"
 )
 ```
@@ -259,9 +259,9 @@ package main
 import (
 	"math"
 
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/imdraw"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/imdraw"
+	"github.com/gopxl/pixel/v2/opengl"
 	"golang.org/x/image/colornames"
 )
 
