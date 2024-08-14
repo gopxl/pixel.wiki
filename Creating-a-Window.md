@@ -7,17 +7,17 @@ First things first, we need to import [Pixel](https://godoc.org/github.com/gopxl
 ```go
 package main
 
-import "github.com/gopxl/pixel"
+import "github.com/gopxl/pixel/v2"
 ```
 
-If you scroll through the types and functions of the Pixel package, you'll see that windows, OpenGL, or anything related, isn't mentioned there at all. That's because Pixel itself is a platform and back-end independent library. To create a window and utilize OpenGL to draw our graphics, we also need to import [PixelGL](https://godoc.org/github.com/gopxl/pixel/pixelgl) library.
+If you scroll through the types and functions of the Pixel package, you'll see that windows, OpenGL, or anything related, isn't mentioned there at all. That's because Pixel itself is a platform and back-end independent library. To create a window and utilize OpenGL to draw our graphics, we also need to import Pixel's [OpenGL](https://godoc.org/github.com/gopxl/pixel/v2/backends/opengl) library. The rest of the documents in this wiki will refer to this as "PixelGL".
 
 ```go
 package main
 
 import (
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 )
 ```
 
@@ -35,11 +35,11 @@ In order to allow PixelGL to use the main thread for all the windowing and graph
 
 ```go
 func main() {
-	pixelgl.Run(run)
+	opengl.Run(run)
 }
 ```
 
-What's `run`? Calling [pixelgl.Run](https://godoc.org/github.com/gopxl/pixel/pixelgl#Run) puts PixelGL in control of the `main` function. There's no way for us to run any code in the `main` function anymore. That's why we need to pass another function, `run` in this case to `pixelgl.Run`. PixelGL will run our `run` function. We use our `run` function as, basically, a new main.
+What's `run`? Calling [opengl.Run](https://godoc.org/github.com/gopxl/pixel/v2/backends/opengl#Run) puts PixelGL in control of the `main` function. There's no way for us to run any code in the `main` function anymore. That's why we need to pass another function, `run` in this case to `opengl.Run`. PixelGL will run our `run` function. We use our `run` function as, basically, a new main.
 
 ```go
 func run() {
@@ -47,24 +47,24 @@ func run() {
 }
 
 func main() {
-	pixelgl.Run(run)
+	opengl.Run(run)
 }
 ```
 
 ## Window
 
-Now that've got everything set up, we can proceed to create a window. There are many possible parameters for a window, it's size, title, whether it should be focused, maximized, fullscreen, etc. Typing all of these parameters as function arguments would be cumbersome and unreadable. That's why we have a [pixelgl.WindowConfig](https://godoc.org/github.com/gopxl/pixel/pixelgl#WindowConfig) struct, that let's us set up all of the parameters in a convenient fashion.
+Now that've got everything set up, we can proceed to create a window. There are many possible parameters for a window, it's size, title, whether it should be focused, maximized, fullscreen, etc. Typing all of these parameters as function arguments would be cumbersome and unreadable. That's why we have a [opengl.WindowConfig](https://godoc.org/github.com/gopxl/pixel/v2/backends/opengl#WindowConfig) struct, that let's us set up all of the parameters in a convenient fashion.
 
 ```go
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 	}
 }
 ```
 
-Let's break this down. We create a `pixelgl.WindowConfig` struct value and assign it to the `cfg` variable for later use. We only need to change two fields in the `pixelgl.WindowConfig` struct, the rest uses sensible defaults. The first field we set is the window title. The second field is the bounds of the window. This is a little unusual, if you've used other game libraries. Other game libraries usually only let you set the size of the window. PixelGL allows us to set a rectangle. All things drawn within this rectangle will be visible inside the window. Note, that this has nothing to do with the window's position on the screen.
+Let's break this down. We create a `opengl.WindowConfig` struct value and assign it to the `cfg` variable for later use. We only need to change two fields in the `opengl.WindowConfig` struct, the rest uses sensible defaults. The first field we set is the window title. The second field is the bounds of the window. This is a little unusual, if you've used other game libraries. Other game libraries usually only let you set the size of the window. PixelGL allows us to set a rectangle. All things drawn within this rectangle will be visible inside the window. Note, that this has nothing to do with the window's position on the screen.
 
 The function [pixel.R](https://godoc.org/github.com/gopxl/pixel#R) creates a new rectangle. First two arguments are the coordinates of the lower-left corner of the rectangle. Last two arguments are the coordinates of the upper-right corner of the rectangle. This way, we create a window of size 1024x768 pixels.
 
@@ -72,28 +72,28 @@ Now, we use the `cfg` variable to create an actual window.
 
 ```go
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
 }
 ```
 
-The function [pixelgl.NewWindow](https://godoc.org/github.com/gopxl/pixel/pixelgl#NewWindow) takes a `pixelgl.WindowConfig` and creates a new window with the supplied parameters. It also returns a potential error. An error can occur when, for example, no graphics device is available.
+The function [opengl.NewWindow](https://godoc.org/github.com/gopxl/pixel/v2/backends/opengl#NewWindow) takes a `opengl.WindowConfig` and creates a new window with the supplied parameters. It also returns a potential error. An error can occur when, for example, no graphics device is available.
 
 Next, we need to create a main loop, to keep the window up and running until a user clicks the close button.
 
 ```go
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
@@ -106,7 +106,7 @@ func run() {
 
 When our `run` function finishes, the whole program exists, so we need to make sure, that `run` is running until we want to actually exit our program.
 
-Here we run a loop that finishes when a user closes our window. We need to call [win.Update](https://godoc.org/github.com/gopxl/pixel/pixelgl#Window.Update) periodically. The function `win.Update` fetches new events (key presses, mouse moves and clicks, etc.) and redraws the window.
+Here we run a loop that finishes when a user closes our window. We need to call [win.Update](https://godoc.org/github.com/gopxl/pixel/v2/backends/opengl#Window.Update) periodically. The function `win.Update` fetches new events (key presses, mouse moves and clicks, etc.) and redraws the window.
 
 Now it's time to run the program. What you'll see is a black 1024x768 window. When we click on the close button, the window closes and the program exists. Congratulations, that's your first, fully working window with Pixel!
 
@@ -117,7 +117,7 @@ Now it's time to run the program. What you'll see is a black 1024x768 window. Wh
 You'll notice, that the window does not move very smoothly and also, our program consumes a lot of CPU. That's because we're calling the `win.Update` method as fast as we can, we're pretty much calling it all the time. That's not necessary at all, most games refresh the screen (call `win.Update`) 60 times per second and some even do it only 30 times per second. The most reasonable thing is to update the window at the same rate as is the refresh rate of your monitor, which is usually 60hz (60 times per second). To enable this, we have to set the `VSync` field in the `cfg`.
 
 ```go
-cfg := pixelgl.WindowConfig{
+cfg := opengl.WindowConfig{
 	Title:  "Pixel Rocks!",
 	Bounds: pixel.R(0, 0, 1024, 768),
 	VSync:  true,
@@ -140,8 +140,8 @@ Now, we need to import it.
 package main
 
 import (
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 	"golang.org/x/image/colornames"
 )
 ```
@@ -164,21 +164,22 @@ Here's the whole code of this program.
 package main
 
 import (
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 	"golang.org/x/image/colornames"
 )
 
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 		VSync:  true,
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
+	defer win.Destroy()
 
 	win.Clear(colornames.Skyblue)
 
@@ -188,7 +189,7 @@ func run() {
 }
 
 func main() {
-	pixelgl.Run(run)
+	opengl.Run(run)
 }
 ```
 

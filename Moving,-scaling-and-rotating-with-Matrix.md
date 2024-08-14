@@ -6,9 +6,9 @@ First, we'll learn how to manipulate geometry primitives as it's very important 
 
 Every solid game library comes with a set of types that represent geometry primitives, such as vectors, rectangles, and so on. Pixel is no exception. Pixel comes with 3 major geometry primitives:
 
-- Vector, [pixel.Vec](https://godoc.org/github.com/gopxl/pixel#Vec). Positions, movements (translations), velocities, accelerations, and so on.
-- Rectangle, [pixel.Rect](https://godoc.org/github.com/gopxl/pixel#Rect). Mainly picture frames (portions for sprites) and bounds.
-- Matrix, [pixel.Matrix](https://godoc.org/github.com/gopxl/pixel#Matrix). All kinds of linear transformations: movements, rotations, scaling.
+- Vector, [pixel.Vec](https://godoc.org/github.com/gopxl/pixel/v2#Vec). Positions, movements (translations), velocities, accelerations, and so on.
+- Rectangle, [pixel.Rect](https://godoc.org/github.com/gopxl/pixel/v2#Rect). Mainly picture frames (portions for sprites) and bounds.
+- Matrix, [pixel.Matrix](https://godoc.org/github.com/gopxl/pixel/v2#Matrix). All kinds of linear transformations: movements, rotations, scaling.
 
 Each one of these primitives is implemented to be very flexible, as well as easy to use. Let's take a look at each one of them!
 
@@ -22,7 +22,7 @@ type Vec struct {
 }
 ```
 
-To create a vector, use [pixel.V](https://godoc.org/github.com/gopxl/pixel#V) constructor.
+To create a vector, use [pixel.V](https://godoc.org/github.com/gopxl/pixel/v2#V) constructor.
 
 ```go
 u := pixel.V(2.7, 5)
@@ -37,7 +37,7 @@ First two lines construct two vectors with X and Y coordinates (2.7, 5) and (10,
 fmt.Println(w.Sub(v)) // prints Vec(2.7, 5)
 ```
 
-For multiplying vectors, Pixel provides two methods: [Vec.Scaled](https://godoc.org/github.com/gopxl/pixel#Vec.Scaled) and [Vec.ScaledXY](https://godoc.org/github.com/gopxl/pixel#Vec.ScaledXY).
+For multiplying vectors, Pixel provides two methods: [Vec.Scaled](https://godoc.org/github.com/gopxl/pixel/v2#Vec.Scaled) and [Vec.ScaledXY](https://godoc.org/github.com/gopxl/pixel/v2#Vec.ScaledXY).
 
 ```go
 u := pixel.V(2, 1)
@@ -55,11 +55,11 @@ v := pixel.ZV
 fmt.Println(u == v) // true
 ```
 
-Rotating, uniting, doting, crossing and so on is all available too, through [more methods](https://godoc.org/github.com/gopxl/pixel#Vec).
+Rotating, uniting, doting, crossing and so on is all available too, through [more methods](https://godoc.org/github.com/gopxl/pixel/v2#Vec).
 
 ## Rectangle
 
-Rectangles are very simple. The [pixel.Rect](https://godoc.org/github.com/gopxl/pixel#Rect) type is defined like this.
+Rectangles are very simple. The [pixel.Rect](https://godoc.org/github.com/gopxl/pixel/v2#Rect) type is defined like this.
 
 ```go
 type Rect struct {
@@ -69,7 +69,7 @@ type Rect struct {
 
 It has a `Min` and a `Max` component. `Min` is the position of the lower-left corner of the rectangle and `Max` is the position of the upper-right corner of the rectangle. The sides of the rectangle are always parallel with the X and Y axes.
 
-To create a rectangle, use [pixel.R](https://godoc.org/github.com/gopxl/pixel#R) constructor.
+To create a rectangle, use [pixel.R](https://godoc.org/github.com/gopxl/pixel/v2#R) constructor.
 
 ```go
 rect := pixel.R(1, 1, 7, 7)
@@ -82,7 +82,7 @@ fmt.Println(rect.W(), rect.H()) // 6 6
 fmt.Println(rect.Size())        // Vec(6, 6)
 ```
 
-To get the center of a rectangle, use [rect.Center](https://godoc.org/github.com/gopxl/pixel#Rect.Center) method. To move a rectangle by a vector, use [rect.Moved](https://godoc.org/github.com/gopxl/pixel#Rect.Moved) method.
+To get the center of a rectangle, use [rect.Center](https://godoc.org/github.com/gopxl/pixel/v2#Rect.Center) method. To move a rectangle by a vector, use [rect.Moved](https://godoc.org/github.com/gopxl/pixel/v2#Rect.Moved) method.
 
 ```go
 fmt.Println(rect.Center())             // Vec(4, 4)
@@ -93,7 +93,7 @@ Rectangles also support resizing (implemented kinda cool) and a few other method
 
 ## Matrix
 
-Probably the most interesting out of all of the geometry primitives is the matrix. The [pixel.Matrix](https://godoc.org/github.com/gopxl/pixel#Matrix) type is defined like this.
+Probably the most interesting out of all of the geometry primitives is the matrix. The [pixel.Matrix](https://godoc.org/github.com/gopxl/pixel/v2#Matrix) type is defined like this.
 
 ```go
 type Matrix [6]float64
@@ -114,8 +114,8 @@ import (
 
 	_ "image/png"
 
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 	"golang.org/x/image/colornames"
 )
 
@@ -133,12 +133,12 @@ func loadPicture(path string) (pixel.Picture, error) {
 }
 
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 		VSync:  true,
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
@@ -160,7 +160,7 @@ func run() {
 }
 
 func main() {
-	pixelgl.Run(run)
+	opengl.Run(run)
 }
 ```
 
@@ -188,11 +188,11 @@ As you could guess, `win.Bounds()` returns a rectangle, the bounds of the window
 pixel.IM.Moved(win.Bounds().Center())
 ```
 
-Here's the first interestinig matrix method, [Moved](https://godoc.org/github.com/gopxl/pixel#Matrix.Moved). It only takes one parameter, a delta vector. The matrix will be moved (translated) by this vector.
+Here's the first interestinig matrix method, [Moved](https://godoc.org/github.com/gopxl/pixel/v2#Matrix.Moved). It only takes one parameter, a delta vector. The matrix will be moved (translated) by this vector.
 
 ## Rotation
 
-Now, let's take a look at another useful matrix method, [Rotated](https://godoc.org/github.com/gopxl/pixel#Matrix.Rotated). It takes two arguments. The first argument is a vector that we'll be rotating everything around. The second argument is an angle in radians. Simple, right?
+Now, let's take a look at another useful matrix method, [Rotated](https://godoc.org/github.com/gopxl/pixel/v2#Matrix.Rotated). It takes two arguments. The first argument is a vector that we'll be rotating everything around. The second argument is an angle in radians. Simple, right?
 
 First, let's split our matrix line into a few lines for clarity. Change this
 
@@ -224,7 +224,7 @@ So, we first moved the sprite to the center of the window, then we rotated it ar
 Ugh, what's those pixely artifacts? The picture is no longer as smooth as it was before. That's no good. To fix this, we need to tell the window, that we want our pictures be drawn smoothly and not pixely, this is no pixel art. To do that, add this line.
 
 ```go
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
@@ -238,7 +238,7 @@ When we run the program now, our picture is perfectly smooth, crisp, beautiful!
 
 ## Scaling
 
-Scaling is very similar to rotating. There are two methods for scaling, [Scaled](https://godoc.org/github.com/gopxl/pixel#Matrix.Scaled) and [ScaledXY](https://godoc.org/github.com/gopxl/pixel#Matrix.ScaledXY). The first one scales everything around a certain position by a `float64` scalar. The second one scales independently in each axis.
+Scaling is very similar to rotating. There are two methods for scaling, [Scaled](https://godoc.org/github.com/gopxl/pixel/v2#Matrix.Scaled) and [ScaledXY](https://godoc.org/github.com/gopxl/pixel/v2#Matrix.ScaledXY). The first one scales everything around a certain position by a `float64` scalar. The second one scales independently in each axis.
 
 Let's add some crazy scaling!
 
@@ -409,8 +409,8 @@ import (
 
 	_ "image/png"
 
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 	"golang.org/x/image/colornames"
 )
 
@@ -428,12 +428,12 @@ func loadPicture(path string) (pixel.Picture, error) {
 }
 
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 		VSync:  true,
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
@@ -468,6 +468,6 @@ func run() {
 }
 
 func main() {
-	pixelgl.Run(run)
+	opengl.Run(run)
 }
 ```

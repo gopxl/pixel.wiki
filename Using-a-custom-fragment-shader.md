@@ -19,13 +19,13 @@ import (
 	"image/png"
 	"os"
 
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 )
 
 var gopherimg *pixel.Sprite
 
-func gameloop(win *pixelgl.Window) {
+func gameloop(win *opengl.Window) {
 	for !win.Closed() {
                 win.Clear(pixel.RGB(0, 0, 0))
         	gopherimg.Draw(win, pixel.IM.Moved(win.Bounds().Center()))
@@ -34,12 +34,12 @@ func gameloop(win *pixelgl.Window) {
 }
 
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 325, 348),
 		VSync:  true,
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
@@ -57,7 +57,7 @@ func run() {
 }
 
 func main() {
-	pixelgl.Run(run)
+	opengl.Run(run)
 }
 ```
 
@@ -97,10 +97,10 @@ void main() {
 
 Explaining the GLSL code is beyond the scope of this tutorial, but, hopefully the comments help enough.
 
-All we need to do to use the shader is to enable it with the [`Canvas.SetFragmentShader`](https://godoc.org/github.com/gopxl/pixel/pixelgl#Canvas.SetFragmentShader) method. Pixel will take care of the rest:
+All we need to do to use the shader is to enable it with the [`Canvas.SetFragmentShader`](https://godoc.org/github.com/gopxl/pixel/v2/backends/opengl#Canvas.SetFragmentShader) method. Pixel will take care of the rest:
 
 ```go
-func gameloop(win *pixelgl.Window) {
+func gameloop(win *opengl.Window) {
 	win.Canvas().SetFragmentShader(fragmentShader)
 
 	for !win.Closed() {
@@ -205,7 +205,7 @@ win.Canvas().SetUniform("uSpeed", &uSpeed)
 Now, each frame our uniform values will be polled and sent to the GPU. Here is the rest of the `gameloop` showing how we update our variables and how we adjust `uSpeed` with the left and right arrow keys:
 
 ```go
-func gameloop(win *pixelgl.Window) {
+func gameloop(win *opengl.Window) {
 	win.Canvas().SetUniform("uTime", &uTime)
 	win.Canvas().SetUniform("uSpeed", &uSpeed)
 	uSpeed = 5.0
@@ -216,10 +216,10 @@ func gameloop(win *pixelgl.Window) {
 		win.Clear(pixel.RGB(0, 0, 0))
 		gopherimg.Draw(win, pixel.IM.Moved(win.Bounds().Center()))
 		uTime = float32(time.Since(start).Seconds())
-		if win.Pressed(pixelgl.KeyRight) {
+		if win.Pressed(opengl.KeyRight) {
 			uSpeed += 0.1
 		}
-		if win.Pressed(pixelgl.KeyLeft) {
+		if win.Pressed(opengl.KeyLeft) {
 			uSpeed -= 0.1
 		}
 		win.Update()

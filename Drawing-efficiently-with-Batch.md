@@ -1,4 +1,4 @@
-In this part, we'll learn how to increase the performance of drawing using the [Batch](https://godoc.org/github.com/gopxl/pixel#Batch).
+In this part, we'll learn how to increase the performance of drawing using the [Batch](https://godoc.org/github.com/gopxl/pixel/v2#Batch).
 
 ## Previous part
 
@@ -18,8 +18,8 @@ import (
 
 	_ "image/png"
 
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 	"golang.org/x/image/colornames"
 )
 
@@ -37,12 +37,12 @@ func loadPicture(path string) (pixel.Picture, error) {
 }
 
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 		VSync:  true,
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
@@ -76,22 +76,22 @@ func run() {
 		cam := pixel.IM.Scaled(camPos, camZoom).Moved(win.Bounds().Center().Sub(camPos))
 		win.SetMatrix(cam)
 
-		if win.JustPressed(pixelgl.MouseButtonLeft) {
+		if win.JustPressed(pixel.MouseButtonLeft) {
 			tree := pixel.NewSprite(spritesheet, treesFrames[rand.Intn(len(treesFrames))])
 			trees = append(trees, tree)
 			mouse := cam.Unproject(win.MousePosition())
 			matrices = append(matrices, pixel.IM.Scaled(pixel.ZV, 4).Moved(mouse))
 		}
-		if win.Pressed(pixelgl.KeyLeft) {
+		if win.Pressed(pixel.KeyLeft) {
 			camPos.X -= camSpeed * dt
 		}
-		if win.Pressed(pixelgl.KeyRight) {
+		if win.Pressed(pixel.KeyRight) {
 			camPos.X += camSpeed * dt
 		}
-		if win.Pressed(pixelgl.KeyDown) {
+		if win.Pressed(pixel.KeyDown) {
 			camPos.Y -= camSpeed * dt
 		}
-		if win.Pressed(pixelgl.KeyUp) {
+		if win.Pressed(pixel.KeyUp) {
 			camPos.Y += camSpeed * dt
 		}
 		camZoom *= math.Pow(camZoomSpeed, win.MouseScroll().Y)
@@ -107,7 +107,7 @@ func run() {
 }
 
 func main() {
-	pixelgl.Run(run)
+	opengl.Run(run)
 }
 ```
 
@@ -120,12 +120,12 @@ A common way to measure the performance of a video game is the FPS, which stands
 So first, let's disable VSync.
 
 ```go
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 		VSync:  true, // delete this
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 ```
 
 Now, let's go ahead and measure the number of frames per second. What we'll do is that we set up a counter. We're going to increment this counter by one each frame. Additionally, we set up a ticker from the standard `"time"` package to tick every second. This ticker sends a value on a channel every second. We're going to use the `select` statement to figure out when a second passes. When it does, we just display the accumulated number of frames in the window's title and reset the counter. Easy, right? Let's do it!
@@ -181,7 +181,7 @@ does more and more draw calls each frame as the number of trees increases. That 
 
 ## Batch
 
-[Batch](https://godoc.org/github.com/gopxl/pixel#Batch) is a type that let's us accumulate many sprites (and other objects, but for now sprites) and draw them all at once using a single draw call. The only limitation is, that we can only use one [Picture](https://godoc.org/github.com/gopxl/pixel#Picture) within one Batch. That's not a problem for us, since we use a spritesheet. All of our trees use the same picture.
+[Batch](https://godoc.org/github.com/gopxl/pixel/v2#Batch) is a type that let's us accumulate many sprites (and other objects, but for now sprites) and draw them all at once using a single draw call. The only limitation is, that we can only use one [Picture](https://godoc.org/github.com/gopxl/pixel/v2#Picture) within one Batch. That's not a problem for us, since we use a spritesheet. All of our trees use the same picture.
 
 Let's create our Batch.
 
@@ -194,9 +194,9 @@ Let's create our Batch.
 	batch := pixel.NewBatch(&pixel.TrianglesData{}, spritesheet)
 ```
 
-Now, that's not too simple. Let's break it down. The [NewBatch](https://godoc.org/github.com/gopxl/pixel#NewBatch) constructor takes two arguments.
+Now, that's not too simple. Let's break it down. The [NewBatch](https://godoc.org/github.com/gopxl/pixel/v2#NewBatch) constructor takes two arguments.
 
-The first one is a little cryptic, it actually is the container that the Batch will use to accumulate the triangles (a sprite consists of two triangles) it will subsequently draw. The simplest and sufficient container here is [TrianglesData](https://godoc.org/github.com/gopxl/pixel#TrianglesData), but we could use our own type of container if we wanted to. If you don't understand, don't worry too much, the theory behind that is not too important for basic usage.
+The first one is a little cryptic, it actually is the container that the Batch will use to accumulate the triangles (a sprite consists of two triangles) it will subsequently draw. The simplest and sufficient container here is [TrianglesData](https://godoc.org/github.com/gopxl/pixel/v2#TrianglesData), but we could use our own type of container if we wanted to. If you don't understand, don't worry too much, the theory behind that is not too important for basic usage.
 
 The second argument is the picture we'll be using with the batch. If we attempted to draw a sprite with a different picture onto the batch, our program would panic.
 
@@ -210,20 +210,20 @@ Now, we need to draw our sprites to the batch. It's actually really simple.
 		batch.Draw(win)
 ```
 
-First, we need to clear the batch. If we didn't do that, the trees would keep accumulating in the batch forever and we would run out of memory soon. Then, instead of drawing the sprites directly to the window, we draw them to the batch. This little magic is made possible thanks to the [Target](https://godoc.org/github.com/gopxl/pixel#Target) interface. Both window and batch are targets, which makes it possible to draw sprites on them. Finally, we draw the accumulated sprites onto the window.
+First, we need to clear the batch. If we didn't do that, the trees would keep accumulating in the batch forever and we would run out of memory soon. Then, instead of drawing the sprites directly to the window, we draw them to the batch. This little magic is made possible thanks to the [Target](https://godoc.org/github.com/gopxl/pixel/v2#Target) interface. Both window and batch are targets, which makes it possible to draw sprites on them. Finally, we draw the accumulated sprites onto the window.
 
 If we run the code now, we notice, that the FPS is not really going down. We can't click fast enough to create the amount of sprites necessary for our program to run out of breath. To test the performance of our program further, we need to be able to draw sprites faster in order to draw a lot more of them. So, let's make a tree brush!
 
 Replace this
 
 ```go
-		if win.JustPressed(pixelgl.MouseButtonLeft) {
+		if win.JustPressed(pixel.MouseButtonLeft) {
 ```
 
 with this
 
 ```go
-		if win.Pressed(pixelgl.MouseButtonLeft) {
+		if win.Pressed(pixel.MouseButtonLeft) {
 ```
 
 Now we only need to hold the left mouse button and move the mouse around the screen! A tree brush, wonderful!
@@ -252,7 +252,7 @@ First, let's get rid of the `trees` slice, we won't need it any more.
 Now, instead of appending to the `trees` slice, we just draw to the batch.
 
 ```go
-		if win.Pressed(pixelgl.MouseButtonLeft) {
+		if win.Pressed(pixel.MouseButtonLeft) {
 			tree := pixel.NewSprite(spritesheet, treesFrames[rand.Intn(len(treesFrames))])
 			mouse := cam.Unproject(win.MousePosition())
 			tree.Draw(batch, pixel.IM.Scaled(pixel.ZV, 4).Moved(mouse))
@@ -284,8 +284,8 @@ import (
 
 	_ "image/png"
 
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 	"golang.org/x/image/colornames"
 )
 
@@ -303,11 +303,11 @@ func loadPicture(path string) (pixel.Picture, error) {
 }
 
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
@@ -346,21 +346,21 @@ func run() {
 		cam := pixel.IM.Scaled(camPos, camZoom).Moved(win.Bounds().Center().Sub(camPos))
 		win.SetMatrix(cam)
 
-		if win.Pressed(pixelgl.MouseButtonLeft) {
+		if win.Pressed(pixel.MouseButtonLeft) {
 			tree := pixel.NewSprite(spritesheet, treesFrames[rand.Intn(len(treesFrames))])
 			mouse := cam.Unproject(win.MousePosition())
 			tree.Draw(batch, pixel.IM.Scaled(pixel.ZV, 4).Moved(mouse))
 		}
-		if win.Pressed(pixelgl.KeyLeft) {
+		if win.Pressed(pixel.KeyLeft) {
 			camPos.X -= camSpeed * dt
 		}
-		if win.Pressed(pixelgl.KeyRight) {
+		if win.Pressed(pixel.KeyRight) {
 			camPos.X += camSpeed * dt
 		}
-		if win.Pressed(pixelgl.KeyDown) {
+		if win.Pressed(pixel.KeyDown) {
 			camPos.Y -= camSpeed * dt
 		}
-		if win.Pressed(pixelgl.KeyUp) {
+		if win.Pressed(pixel.KeyUp) {
 			camPos.Y += camSpeed * dt
 		}
 		camZoom *= math.Pow(camZoomSpeed, win.MouseScroll().Y)
@@ -380,6 +380,6 @@ func run() {
 }
 
 func main() {
-	pixelgl.Run(run)
+	opengl.Run(run)
 }
 ```

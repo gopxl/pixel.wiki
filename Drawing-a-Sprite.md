@@ -6,7 +6,7 @@ In this part, we'll learn how draw pictures on the screen using sprites.
 
 [[images/sprites_c64_game.png]]
 
-Today, sprites still follow the same concept, however, allow for much wider range of possibilities. A sprite is basically a picture, which can be drawn somewhere on the screen. In Pixel, as we'll learn later, sprites (alongside all other graphical objects) can be drawn not only to the screen, but onto an arbitrary [Target](https://godoc.org/github.com/gopxl/pixel#Target).
+Today, sprites still follow the same concept, however, allow for much wider range of possibilities. A sprite is basically a picture, which can be drawn somewhere on the screen. In Pixel, as we'll learn later, sprites (alongside all other graphical objects) can be drawn not only to the screen, but onto an arbitrary [Target](https://godoc.org/github.com/gopxl/pixel/v2#Target).
 
 ## Previous part
 
@@ -16,21 +16,22 @@ We'll start off with the code from the end of the [previous part](https://github
 package main
 
 import (
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 	"golang.org/x/image/colornames"
 )
 
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 		VSync:  true,
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
+	defer win.Destroy()
 
 	win.Clear(colornames.Skyblue)
 
@@ -40,19 +41,19 @@ func run() {
 }
 
 func main() {
-	pixelgl.Run(run)
+	opengl.Run(run)
 }
 ```
 
 ## Picture
 
-Before we can draw any sprites, we first need to have some pictures to create the sprites from. If you scroll through the Pixel documentation, you'll find [this function](https://godoc.org/github.com/gopxl/pixel#PictureDataFromImage).
+Before we can draw any sprites, we first need to have some pictures to create the sprites from. If you scroll through the Pixel documentation, you'll find [this function](https://godoc.org/github.com/gopxl/pixel/v2#PictureDataFromImage).
 
 ```go
 func PictureDataFromImage(img image.Image) *PictureData
 ```
 
-What's [PictureData](https://godoc.org/github.com/gopxl/pixel#PictureData)? Well, don't get scared, it's simple. In Pixel, pictures can have a large variety of forms. There are pictures stored in the memory, there are pictures stored in the video memory, and so on. What does this hint? Yes, there's an interface called [Picture](https://godoc.org/github.com/gopxl/pixel#Picture). To create a sprite, we just need a picture of any form, and `PictureData` is the simplest one to obtain, it's just some pixels stored in the memory. Also, as you can see, we can create it from the standard Go's [image.Image](https://golang.org/pkg/image/#Image).
+What's [PictureData](https://godoc.org/github.com/gopxl/pixel/v2#PictureData)? Well, don't get scared, it's simple. In Pixel, pictures can have a large variety of forms. There are pictures stored in the memory, there are pictures stored in the video memory, and so on. What does this hint? Yes, there's an interface called [Picture](https://godoc.org/github.com/gopxl/pixel/v2#Picture). To create a sprite, we just need a picture of any form, and `PictureData` is the simplest one to obtain, it's just some pixels stored in the memory. Also, as you can see, we can create it from the standard Go's [image.Image](https://golang.org/pkg/image/#Image).
 
 So, we first need to load an `image.Image`. If you're not familiar with the [image](https://golang.org/pkg/image/) package from the standard library, I highly recommend you read [this article](https://blog.golang.org/go-image-package).
 
@@ -65,8 +66,8 @@ import (
 
 	_ "image/png"
 
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 	"golang.org/x/image/colornames"
 )
 ```
@@ -100,12 +101,12 @@ Just download the PNG image file into the directory of your Go program. Now, we'
 
 ```go
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 		VSync:  true,
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
@@ -131,7 +132,7 @@ Now that we've loaded a picture, we're ready to create a sprite.
 	sprite := pixel.NewSprite(pic, pic.Bounds())
 ```
 
-Let's break down this line. We're using the function [pixel.NewSprite](https://godoc.org/github.com/gopxl/pixel#NewSprite), which we've never seen before. This function, as we can tell, creates a new sprite from a picture. The first argument to this function is the picture itself. No wonders here. What's the second argument? The second argument is a rectangular portion of the picture that we want our sprite to draw. Since we want to draw the whole picture, we just use `pic.Bounds()`.
+Let's break down this line. We're using the function [pixel.NewSprite](https://godoc.org/github.com/gopxl/pixel/v2#NewSprite), which we've never seen before. This function, as we can tell, creates a new sprite from a picture. The first argument to this function is the picture itself. No wonders here. What's the second argument? The second argument is a rectangular portion of the picture that we want our sprite to draw. Since we want to draw the whole picture, we just use `pic.Bounds()`.
 
 Now we're ready to draw the sprite to the window. Drawing a sprite is accomplished with a `sprite.Draw` method, which takes two arguments: target and matrix.
 
@@ -158,7 +159,7 @@ That's not very good. Our sprite's got drawn to the lower-left corner of the win
 
 Since we only passed `pixel.IM` as the matrix argument, we didn't apply any transformations. Because of that, the sprite got drawn to the default position (0, 0), which in our case is the lower-left corner of the window (the y-axis increases upwards). Also, sprites are anchored by their center, that's why we're able to see the upper-right quadrant of the sprite.
 
-To move the sprite to a different position, we need to pass a different matrix. No scary stuff here, [Matrix](https://godoc.org/github.com/gopxl/pixel#Matrix) is the way Pixel handles transformations, such as movement, rotations and scaling in a very convenient way. We'll learn a lot more about it in the next part.
+To move the sprite to a different position, we need to pass a different matrix. No scary stuff here, [Matrix](https://godoc.org/github.com/gopxl/pixel/v2#Matrix) is the way Pixel handles transformations, such as movement, rotations and scaling in a very convenient way. We'll learn a lot more about it in the next part.
 
 ```go
 	sprite := pixel.NewSprite(pic, pic.Bounds())
@@ -168,7 +169,7 @@ To move the sprite to a different position, we need to pass a different matrix. 
 	sprite.Draw(win, pixel.IM.Moved(win.Bounds().Center()))
 ```
 
-Calling [pixel.IM.Moved](https://godoc.org/github.com/gopxl/pixel#Matrix.Moved) adds a movement to the matrix. As you can tell, we moved the sprite to the center of the window's bounds, which is the center of the window. Let's run the code now!
+Calling [pixel.IM.Moved](https://godoc.org/github.com/gopxl/pixel/v2#Matrix.Moved) adds a movement to the matrix. As you can tell, we moved the sprite to the center of the window's bounds, which is the center of the window. Let's run the code now!
 
 [[images/02_drawing_a_sprite_center.png]]
 
@@ -193,8 +194,8 @@ import (
 
 	_ "image/png"
 
-	"github.com/gopxl/pixel"
-	"github.com/gopxl/pixel/pixelgl"
+	"github.com/gopxl/pixel/v2"
+	"github.com/gopxl/pixel/v2/backends/opengl"
 	"golang.org/x/image/colornames"
 )
 
@@ -212,12 +213,12 @@ func loadPicture(path string) (pixel.Picture, error) {
 }
 
 func run() {
-	cfg := pixelgl.WindowConfig{
+	cfg := opengl.WindowConfig{
 		Title:  "Pixel Rocks!",
 		Bounds: pixel.R(0, 0, 1024, 768),
 		VSync:  true,
 	}
-	win, err := pixelgl.NewWindow(cfg)
+	win, err := opengl.NewWindow(cfg)
 	if err != nil {
 		panic(err)
 	}
@@ -239,6 +240,6 @@ func run() {
 }
 
 func main() {
-	pixelgl.Run(run)
+	opengl.Run(run)
 }
 ```

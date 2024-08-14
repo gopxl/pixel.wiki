@@ -93,12 +93,12 @@ Now we can build and execute Go packages in an environment which closely
 resembles a typical UNIX one.
 
 The following example checks out and builds the platformer demo of the
-[Pixel](https://github.com/faiface/pixel) 2D game development framework. Its
+[Pixel](https://github.com/gopxl/pixel) 2D game development framework. Its
 hardware-accelerated backend uses [go-gl](https://github.com/go-gl/gl) package,
 which provides a Go wrapper for OpenGL C libraries.
 
-    go get github.com/faiface/pixel
-    cd $(go env GOPATH)/src/github.com/faiface/pixel/examples/platformer
+    go get github.com/gopxl/pixel-examples/v2
+    cd $(go env GOPATH)/src/github.com/gopxl/pixel-examples/platformer
     go get
     go build
     ./platformer.exe
