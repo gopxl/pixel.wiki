@@ -238,7 +238,7 @@ The second one exploits the fact, that `IMDraw` is an object. We can create one,
 // initialization
 circle := imdraw.New(nil)
 circle.Color = colornames.Red
-circle.Push(0)
+circle.Push(pixel.ZV)
 circle.Circle(64, 0)
 
 // ... later in the code
